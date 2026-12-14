@@ -13,7 +13,8 @@ NO_SELF_UPDATE = {"gbackup"}
 APPS = {
     # token: repo, name, app bundle, desc, homepage, {arch: (file pattern, extra lines)}
     "gcarve": ("gcarve", "GCarve", "CNC design, toolpath and G-code software", "https://gcarve.app/",
-               {"": ("GCarve-{v}-macOS.dmg", "")}),
+               {"": ("GCarve-{v}-macOS.dmg", "")},
+               "  depends_on :macos\n", '  binary "#{appdir}/GCarve.app/Contents/MacOS/gcarve"\n'),  # the command line, since 0.1.66
     "gburn": ("gburn", "GBurn", "Laser engraving and cutting software", "https://gburn.app/",
               {"": ("GBurn-{v}-macOS.dmg", "")}),
     "gsketch": ("gsketch", "GSketch", "3D woodworking design with cut lists", "https://gsketch.app/",
