@@ -8,6 +8,8 @@ import json, os, re, urllib.error, urllib.request
 from pathlib import Path
 
 ORG = "gworkshopapps"
+# Apps with no built-in updater: without `auto_updates`, `brew upgrade` keeps them current.
+NO_SELF_UPDATE = {"gbackup"}
 APPS = {
     # token: repo, name, app bundle, desc, homepage, {arch: (file pattern, extra lines)}
     "gcarve": ("gcarve", "GCarve", "CNC design, toolpath and G-code software", "https://gcarve.app/",
@@ -22,8 +24,10 @@ APPS = {
                      "intel": ("Phosphor-mac-intel.zip", "")}),
     "gamp": ("g-amp", "Gamp", "Music player that wears classic .wsz skins", "https://gampapp.com/",
              {"": ("Gamp-{v}-macOS.dmg", "")}),    # GBackup (owner 2026-12-14): its cask appears by itself once gworkshopapps/gbackup publishes a release with this file
-    "gbackup": ("gbackup", "GBackup", "Backup app for Mac, Windows and Linux", "https://gbackupapp.com/",
-                {"": ("GBackup-{v}-macOS.dmg", "")}),
+    "gbackup": ("gbackup", "GBackup", "Backup app for Mac and Windows", "https://gbackupapp.com/",
+                # Apple-silicon build only so far; the cask also links the `gbackup` command.
+                {"": ("GBackup-{v}-macOS.dmg",
+                      '  depends_on arch: :arm64\n  binary "#{appdir}/GBackup.app/Contents/Resources/bin/gbackup"\n')}),
 }
 
 
@@ -65,8 +69,7 @@ def cask(token, repo, name, desc, home, files):
     strategy :github_latest
   end
 
-  auto_updates true
-  depends_on :macos
+{"" if token in NO_SELF_UPDATE else "  auto_updates true" + chr(10)}  depends_on :macos
 
   app "{name}.app"
 end
