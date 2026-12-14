@@ -4,7 +4,7 @@
 Run by .github/workflows/bump.yml every few hours; safe to run by hand.
 A new app = one entry in APPS.
 """
-import json, os, re, urllib.request
+import json, os, re, urllib.error, urllib.request
 from pathlib import Path
 
 ORG = "gworkshopapps"
@@ -21,7 +21,9 @@ APPS = {
                     {"arm": ("Phosphor-{v}-macOS.dmg", ""),  # ponytail: Apple-silicon build needs macOS 13; no per-arch macOS floor in casks
                      "intel": ("Phosphor-mac-intel.zip", "")}),
     "gamp": ("g-amp", "Gamp", "Music player that wears classic .wsz skins", "https://gampapp.com/",
-             {"": ("Gamp-{v}-macOS.dmg", "")}),
+             {"": ("Gamp-{v}-macOS.dmg", "")}),    # GBackup (owner 2026-12-14): its cask appears by itself once gworkshopapps/gbackup publishes a release with this file
+    "gbackup": ("gbackup", "GBackup", "Backup app for Mac, Windows and Linux", "https://gbackupapp.com/",
+                {"": ("GBackup-{v}-macOS.dmg", "")}),
 }
 
 
@@ -75,5 +77,10 @@ if __name__ == "__main__":
     out = Path(__file__).parent / "Casks"
     out.mkdir(exist_ok=True)
     for token, args in APPS.items():
-        (out / f"{token}.rb").write_text(cask(token, *args))
+        try:
+            text = cask(token, *args)
+        except (urllib.error.HTTPError, SystemExit, StopIteration) as e:  # no release yet / file missing: keep the cask as it is
+            print(token, "skipped:", e)
+            continue
+        (out / f"{token}.rb").write_text(text)
         print(token, re.search(r'version "(.+)"', (out / f"{token}.rb").read_text())[1])
