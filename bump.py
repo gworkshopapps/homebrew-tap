@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Writes Casks/*.rb from each app's latest GitHub release (version + SHA256SUMS).
+
+Run by .github/workflows/bump.yml every few hours; safe to run by hand.
+A new app = one entry in APPS.
+"""
+import json, os, re, urllib.request
+from pathlib import Path
+
+ORG = "gworkshopapps"
+APPS = {
+    # token: repo, name, app bundle, desc, homepage, {arch: (file pattern, extra lines)}
+    "gcarve": ("gcarve", "GCarve", "CNC design, toolpath and G-code software", "https://gcarve.app/",
+               {"": ("GCarve-{v}-macOS.dmg", "")}),
+    "gburn": ("gburn", "GBurn", "Laser engraving and cutting software", "https://gburn.app/",
+              {"": ("GBurn-{v}-macOS.dmg", "")}),
+    "gsketch": ("gsketch", "GSketch", "3D woodworking design with cut lists", "https://gsketch.app/",
+                {"": ("GSketch-{v}-macOS.dmg", "")}),
+    "phosphor-vj": ("phosphor", "Phosphor", "VJ software for live visuals, projection mapping and lasers",
+                    "https://phosphorfx.com/",
+                    {"arm": ("Phosphor-{v}-macOS.dmg", ""),  # ponytail: Apple-silicon build needs macOS 13; no per-arch macOS floor in casks
+                     "intel": ("Phosphor-mac-intel.zip", "")}),
+    "gamp": ("g-amp", "Gamp", "Music player that wears classic .wsz skins", "https://gampapp.com/",
+             {"": ("Gamp-{v}-macOS.dmg", "")}),
+}
+
+
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "homebrew-tap-bump"})
+    tok = os.environ.get("GITHUB_TOKEN")
+    if tok and "api.github.com" in url:
+        req.add_header("Authorization", f"Bearer {tok}")
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read().decode()
+
+
+def cask(token, repo, name, desc, home, files):
+    rel = json.loads(get(f"https://api.github.com/repos/{ORG}/{repo}/releases/latest"))
+    tag = rel["tag_name"]
+    v = tag.lstrip("v")
+    sums_asset = next(a for a in rel["assets"] if a["name"].startswith("SHA256SUMS"))
+    sums = {l.split()[-1].lstrip("*"): l.split()[0] for l in get(sums_asset["browser_download_url"]).splitlines() if l.strip()}
+    base = f"https://github.com/{ORG}/{repo}/releases/download/v#{{version}}/"
+
+    def block(pattern, extra, ind):
+        f = pattern.format(v=v)
+        if f not in sums:
+            raise SystemExit(f"{token}: {f} missing from {tag} SHA256SUMS")
+        return f'{ind}sha256 "{sums[f]}"\n\n{ind}url "{base}{pattern.format(v="#{version}")}"\n{extra}'
+
+    if "" in files:
+        body = block(*files[""], "  ")
+    else:
+        body = "\n" + "".join(f"  on_{a} do\n{block(p, x, '    ')}  end\n" for a, (p, x) in files.items()) + "\n"
+    return f'''cask "{token}" do
+  version "{v}"
+{body}  name "{'Phosphor VJ' if name == 'Phosphor' else name}"
+  desc "{desc}"
+  homepage "{home}"
+
+  livecheck do
+    url :url
+    strategy :github_latest
+  end
+
+  auto_updates true
+  depends_on :macos
+
+  app "{name}.app"
+end
+'''
+
+
+if __name__ == "__main__":
+    out = Path(__file__).parent / "Casks"
+    out.mkdir(exist_ok=True)
+    for token, args in APPS.items():
+        (out / f"{token}.rb").write_text(cask(token, *args))
+        print(token, re.search(r'version "(.+)"', (out / f"{token}.rb").read_text())[1])
