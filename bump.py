@@ -24,10 +24,9 @@ APPS = {
                      "intel": ("Phosphor-mac-intel.zip", "")}),
     "gamp": ("g-amp", "Gamp", "Music player that wears classic .wsz skins", "https://gampapp.com/",
              {"": ("Gamp-{v}-macOS.dmg", "")}),    # GBackup (owner 2026-12-14): its cask appears by itself once gworkshopapps/gbackup publishes a release with this file
-    "gbackup": ("gbackup", "GBackup", "Backup app for Mac and Windows", "https://gbackupapp.com/",
-                # Apple-silicon build only so far; the cask also links the `gbackup` command.
-                {"": ("GBackup-{v}-macOS.dmg",
-                      '  depends_on arch: :arm64\n  binary "#{appdir}/GBackup.app/Contents/Resources/bin/gbackup"\n')}),
+    "gbackup": ("gbackup", "GBackup", "Encrypted, resumable backups to a drive, NAS or cloud storage", "https://gbackupapp.com/",
+                {"": ("GBackup-{v}-macOS.dmg", "")},
+                '  depends_on arch: :arm64\n  depends_on :macos\n', '  binary "#{appdir}/GBackup.app/Contents/Resources/bin/gbackup"\n', False),  # no in-app updater yet: brew upgrade updates it
 }
 
 
@@ -40,7 +39,7 @@ def get(url):
         return r.read().decode()
 
 
-def cask(token, repo, name, desc, home, files):
+def cask(token, repo, name, desc, home, files, deps="  depends_on :macos\n", extra="", updates=True):
     rel = json.loads(get(f"https://api.github.com/repos/{ORG}/{repo}/releases/latest"))
     tag = rel["tag_name"]
     v = tag.lstrip("v")
@@ -69,10 +68,9 @@ def cask(token, repo, name, desc, home, files):
     strategy :github_latest
   end
 
-{"" if token in NO_SELF_UPDATE else "  auto_updates true" + chr(10)}  depends_on :macos
-
+{"  auto_updates true" + chr(10) if updates else ""}{deps}
   app "{name}.app"
-end
+{extra}end
 '''
 
 
