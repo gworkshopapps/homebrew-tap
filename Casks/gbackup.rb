@@ -1,6 +1,6 @@
 cask "gbackup" do
-  version "0.7.5"
-  sha256 "ca8b601d678a6df13a5b22e3764b9a7e44841060bc47901da7610d88800979a2"
+  version "0.7.6"
+  sha256 "1b6b61a9ef3c66124b1bc770f81ac6019ac173e2347b2f638cda07348f0b4cca"
 
   url "https://github.com/gworkshopapps/gbackup/releases/download/v#{version}/GBackup-#{version}-macOS.dmg"
   name "GBackup"
