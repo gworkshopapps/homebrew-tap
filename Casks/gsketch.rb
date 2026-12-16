@@ -1,6 +1,6 @@
 cask "gsketch" do
-  version "0.1.34"
-  sha256 "d11dca9db594928e1aeec0bd531840968ef8128154b85af97282a4eedeb99e1e"
+  version "0.1.35"
+  sha256 "270e062812ef59dd55465d7fc8220fc9958e34a6b80e218166558c242f43c986"
 
   url "https://github.com/gworkshopapps/gsketch/releases/download/v#{version}/GSketch-#{version}-macOS.dmg"
   name "GSketch"
