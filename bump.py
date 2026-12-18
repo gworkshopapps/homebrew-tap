@@ -75,6 +75,34 @@ def cask(token, repo, name, desc, home, files, deps="  depends_on :macos\n", ext
 '''
 
 
+def jotstation():
+    """Jotstation is not on GitHub: its updater feed at jotstation.app/updates/ has the dmg and a one-line SHA256SUMS."""
+    sha, f = get("https://jotstation.app/updates/SHA256SUMS").split()[:2]
+    v = re.fullmatch(r"\*?Jotstation-([0-9.]+)-macOS\.dmg", f)[1]
+    return f'''cask "jotstation" do
+  version "{v}"
+  sha256 "{sha}"
+
+  url "https://jotstation.app/updates/Jotstation-#{{version}}-macOS.dmg"
+  name "Jotstation"
+  desc "Notes app for Synology Note Station"
+  homepage "https://jotstation.app/"
+
+  livecheck do
+    url "https://jotstation.app/updates/latest.json"
+    strategy :json do |json|
+      json["version"]
+    end
+  end
+
+  auto_updates true
+  depends_on :macos
+
+  app "Jotstation.app"
+end
+'''
+
+
 if __name__ == "__main__":
     out = Path(__file__).parent / "Casks"
     out.mkdir(exist_ok=True)
@@ -86,3 +114,8 @@ if __name__ == "__main__":
             continue
         (out / f"{token}.rb").write_text(text)
         print(token, re.search(r'version "(.+)"', (out / f"{token}.rb").read_text())[1])
+    try:
+        (out / "jotstation.rb").write_text(jotstation())
+        print("jotstation", re.search(r'version "(.+)"', (out / "jotstation.rb").read_text())[1])
+    except Exception as e:  # feed down or changed: keep the cask as it is
+        print("jotstation skipped:", e)
