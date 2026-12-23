@@ -1,6 +1,6 @@
 cask "gamp" do
-  version "0.3.44"
-  sha256 "f91e973710abf0e225648a9658e8ad60d651e637bc699abacfeb98f255d842b6"
+  version "0.3.45"
+  sha256 "feb8b0221b18f0effef1774b9e9212ec25275dfe02d849045a652e1fed71bc1f"
 
   url "https://github.com/gworkshopapps/g-amp/releases/download/v#{version}/Gamp-#{version}-macOS.dmg"
   name "Gamp"
