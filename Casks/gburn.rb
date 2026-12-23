@@ -1,6 +1,6 @@
 cask "gburn" do
-  version "0.4.43"
-  sha256 "ff7a66deff3de8946811d64785b47dc778009ac3ef2fe0a642165fb88d6c6246"
+  version "0.4.44"
+  sha256 "8b37eca2218bdf44f303feff16f451f060b64c2ddec1295c6f7d203a951ebf6a"
 
   url "https://github.com/gworkshopapps/gburn/releases/download/v#{version}/GBurn-#{version}-macOS.dmg"
   name "GBurn"
