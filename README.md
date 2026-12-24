@@ -12,7 +12,7 @@ brew install --cask gcarve
 | [GCarve](https://gcarve.app/) | `brew install --cask gcarve` | CNC design, toolpaths and G-code |
 | [GBurn](https://gburn.app/) | `brew install --cask gburn` | Laser engraving and cutting |
 | [GSketch](https://gsketch.app/) | `brew install --cask gsketch` | 3D woodworking design with cut lists |
-| [Phosphor VJ](https://phosphorfx.com/) | `brew install --cask phosphor-vj` | Live visuals, projection mapping and lasers |
+| [Phosphor VJ](https://phosphorvj.com/) | `brew install --cask phosphor-vj` | Live visuals, projection mapping and lasers |
 | [Gamp](https://gampapp.com/) | `brew install --cask gamp` | Music player that wears classic .wsz skins |
 | [GBackup](https://gbackupapp.com/) | `brew install --cask gbackup` | Encrypted backups to a drive, NAS or cloud storage (Apple silicon) |
 | [Jotstation](https://jotstation.app/) | `brew install --cask jotstation` | Notes app for Synology Note Station |

@@ -14,7 +14,7 @@ cask "phosphor-vj" do
 
   name "Phosphor VJ"
   desc "VJ software for live visuals, projection mapping and lasers"
-  homepage "https://phosphorfx.com/"
+  homepage "https://phosphorvj.com/"
 
   livecheck do
     url :url

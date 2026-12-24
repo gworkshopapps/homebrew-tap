@@ -20,7 +20,7 @@ APPS = {
     "gsketch": ("gsketch", "GSketch", "3D woodworking design with cut lists", "https://gsketch.app/",
                 {"": ("GSketch-{v}-macOS.dmg", "")}),
     "phosphor-vj": ("phosphor", "Phosphor", "VJ software for live visuals, projection mapping and lasers",
-                    "https://phosphorfx.com/",
+                    "https://phosphorvj.com/",
                     {"arm": ("Phosphor-{v}-macOS.dmg", ""),  # ponytail: Apple-silicon build needs macOS 13; no per-arch macOS floor in casks
                      "intel": ("Phosphor-mac-intel.zip", "")}),
     "gamp": ("g-amp", "Gamp", "Music player that wears classic .wsz skins", "https://gampapp.com/",
