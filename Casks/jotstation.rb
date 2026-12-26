@@ -1,6 +1,6 @@
 cask "jotstation" do
-  version "1.1.19"
-  sha256 "af39c570fb12088778a17fb339a58c820f9cf87510525851babec46d3acc500c"
+  version "1.1.20"
+  sha256 "33f6fa1add038aac4f404f6dd8b91165afb781d02ade71c988813b58eb7e3cac"
 
   url "https://jotstation.app/updates/Jotstation-#{version}-macOS.dmg"
   name "Jotstation"
