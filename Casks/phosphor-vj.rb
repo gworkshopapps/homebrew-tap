@@ -1,13 +1,13 @@
 cask "phosphor-vj" do
-  version "0.5.91"
+  version "0.5.92"
 
   on_arm do
-    sha256 "842757a16763ef2761eaea25fda443ae968943de742d3ea79368a3fcc9ffa6c0"
+    sha256 "37a86b67c127f9ee9eec159420b24aa8c5f27bd3ebe7bc730ebc6ffd99dc9620"
 
     url "https://github.com/gworkshopapps/phosphor/releases/download/v#{version}/Phosphor-#{version}-macOS.dmg"
   end
   on_intel do
-    sha256 "896cc79c52e440fea7295b377d63085e48cbfc62bb136708461c58c49199ed79"
+    sha256 "47c582f50ea573be516b5800c731bed648f4568362a28eb1c89b190ebb519d8d"
 
     url "https://github.com/gworkshopapps/phosphor/releases/download/v#{version}/Phosphor-mac-intel.zip"
   end
