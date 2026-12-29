@@ -42,6 +42,10 @@ def get(url):
 
 def cask(token, repo, name, desc, home, files, deps="  depends_on :macos\n", extra="", updates=True):
     rel = json.loads(get(f"https://api.github.com/repos/{ORG}/{repo}/releases/latest"))
+    if repo == "phosphor":  # new installs get the release with the new look; it is published without GitHub's "Latest" mark
+        new = [r for r in json.loads(get(f"https://api.github.com/repos/{ORG}/{repo}/releases?per_page=100"))
+               if "<!-- look: new -->" in (r["body"] or "") and not r["draft"] and not r["prerelease"]]
+        rel = max(new, key=lambda r: [int(x) for x in r["tag_name"].lstrip("v").split(".")], default=rel)
     tag = rel["tag_name"]
     v = tag.lstrip("v")
     sums_asset = next(a for a in rel["assets"] if a["name"].startswith("SHA256SUMS"))
