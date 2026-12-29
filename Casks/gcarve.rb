@@ -1,6 +1,6 @@
 cask "gcarve" do
-  version "0.1.91"
-  sha256 "1f9608f85a775db93cd3885b718c9d4d1c9c89cb498fb880070834baebfb45be"
+  version "0.1.92"
+  sha256 "454928b86d785133a0c6bf2b8255d02f0bf07abfbd4bceb9085ac17581f68ca3"
 
   url "https://github.com/gworkshopapps/gcarve/releases/download/v#{version}/GCarve-#{version}-macOS.dmg"
   name "GCarve"
