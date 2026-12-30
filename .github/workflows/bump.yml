@@ -14,8 +14,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: |
-          git diff --quiet && exit 0
+          git add Casks
+          git diff --cached --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "Update to the latest releases"
+          git commit -m "Update to the latest releases"
           git push

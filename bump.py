@@ -4,7 +4,7 @@
 Run by .github/workflows/bump.yml every few hours; safe to run by hand.
 A new app = one entry in APPS.
 """
-import json, os, re, urllib.error, urllib.request
+import json, os, re, urllib.request
 from pathlib import Path
 
 ORG = "gworkshopapps"
@@ -31,6 +31,16 @@ APPS = {
 }
 
 
+VERSION = re.compile(r"v\d+\.\d+\.\d+")
+
+
+def checked(sha):
+    """A SHA-256 and nothing else: it is written into a Ruby file"""
+    if not re.fullmatch(r"[0-9a-f]{64}", sha):
+        raise SystemExit(f"not a checksum: {sha[:40]!r}")
+    return sha
+
+
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": "homebrew-tap-bump"})
     tok = os.environ.get("GITHUB_TOKEN")
@@ -44,9 +54,11 @@ def cask(token, repo, name, desc, home, files, deps="  depends_on :macos\n", ext
     rel = json.loads(get(f"https://api.github.com/repos/{ORG}/{repo}/releases/latest"))
     if repo == "phosphor":  # new installs get the release with the new look; it is published without GitHub's "Latest" mark
         new = [r for r in json.loads(get(f"https://api.github.com/repos/{ORG}/{repo}/releases?per_page=100"))
-               if "<!-- look: new -->" in (r["body"] or "") and not r["draft"] and not r["prerelease"]]
+               if VERSION.fullmatch(r["tag_name"]) and "<!-- look: new -->" in (r["body"] or "") and not r["draft"] and not r["prerelease"]]
         rel = max(new, key=lambda r: [int(x) for x in r["tag_name"].lstrip("v").split(".")], default=rel)
     tag = rel["tag_name"]
+    if not VERSION.fullmatch(tag):
+        raise SystemExit(f"odd tag {tag}")
     v = tag.lstrip("v")
     sums_asset = next(a for a in rel["assets"] if a["name"].startswith("SHA256SUMS"))
     sums = {l.split()[-1].lstrip("*"): l.split()[0] for l in get(sums_asset["browser_download_url"]).splitlines() if l.strip()}
@@ -56,7 +68,11 @@ def cask(token, repo, name, desc, home, files, deps="  depends_on :macos\n", ext
         f = pattern.format(v=v)
         if f not in sums:
             raise SystemExit(f"{token}: {f} missing from {tag} SHA256SUMS")
-        return f'{ind}sha256 "{sums[f]}"\n\n{ind}url "{base}{pattern.format(v="#{version}")}"\n{extra}'
+        sha = checked(sums[f])
+        github = next((a.get("digest") or "" for a in rel["assets"] if a["name"] == f), "missing")
+        if github and github != "sha256:" + sha:  # the list must describe the file people will get
+            raise SystemExit(f"{token}: {f} is {github} at GitHub, not {sha}")
+        return f'{ind}sha256 "{sha}"\n\n{ind}url "{base}{pattern.format(v="#{version}")}"\n{extra}'
 
     if "" in files:
         body = block(*files[""], "  ")
@@ -85,7 +101,7 @@ def jotstation():
     v = re.fullmatch(r"\*?Jotstation-([0-9.]+)-macOS\.dmg", f)[1]
     return f'''cask "jotstation" do
   version "{v}"
-  sha256 "{sha}"
+  sha256 "{checked(sha)}"
 
   url "https://jotstation.app/updates/Jotstation-#{{version}}-macOS.dmg"
   name "Jotstation"
@@ -113,7 +129,7 @@ if __name__ == "__main__":
     for token, args in APPS.items():
         try:
             text = cask(token, *args)
-        except (urllib.error.HTTPError, SystemExit, StopIteration) as e:  # no release yet / file missing: keep the cask as it is
+        except (Exception, SystemExit) as e:  # no release yet, file missing, no answer: keep this cask as it is, do the others
             print(token, "skipped:", e)
             continue
         (out / f"{token}.rb").write_text(text)
@@ -121,5 +137,5 @@ if __name__ == "__main__":
     try:
         (out / "jotstation.rb").write_text(jotstation())
         print("jotstation", re.search(r'version "(.+)"', (out / "jotstation.rb").read_text())[1])
-    except Exception as e:  # feed down or changed: keep the cask as it is
+    except (Exception, SystemExit) as e:  # feed down or changed: keep the cask as it is
         print("jotstation skipped:", e)
